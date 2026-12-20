@@ -2,16 +2,16 @@ services:
   - type: web
     name: turkiston-daily
     runtime: python
-    plan: starter
+    plan: free
     buildCommand: pip install -r requirements-bot.txt
-    startCommand: python main.py
-    healthCheckPath: /
-    disk:
-      name: turkiston-daily-data
-      mountPath: /var/data
-      sizeGB: 1
+    startCommand: python start.py
+    healthCheckPath: /healthz
     envVars:
       - key: BOT_TOKEN
         sync: false
+      - key: PYTHON_VERSION
+        value: 3.12.8
       - key: DATABASE_PATH
-        value: /var/data/turkiston_daily.db
+        value: /tmp/turkiston_daily.db
+      - key: BACKUP_ENABLED
+        value: "1"
