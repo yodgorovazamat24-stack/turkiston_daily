@@ -30,6 +30,10 @@ if BACKUP_ENABLED:
     hosting.restore_from_telegram(TOKEN, BACKUP_CHAT_ID)
 
 import main  # noqa: E402
+import turkiston_host  # noqa: E402
+
+if turkiston_host.ENABLED:
+    turkiston_host.register(main.app)
 
 
 @main.app.api_route("/healthz", methods=["GET", "HEAD"])
@@ -63,6 +67,7 @@ if main.dp and BACKUP_ENABLED:
 
 async def run():
     background = []
+    turkiston_task = asyncio.create_task(turkiston_host.supervise()) if turkiston_host.ENABLED else None
     if os.getenv("RENDER") and KEEPALIVE_URL:
         background.append(asyncio.create_task(hosting.keepalive_loop(KEEPALIVE_URL)))
     if main.bot and BACKUP_ENABLED:
@@ -72,12 +77,16 @@ async def run():
     finally:
         for task in background:
             task.cancel()
+        if turkiston_task:
+            turkiston_task.cancel()
         if main.bot and BACKUP_ENABLED:
             try:  # to'xtashdan oldin oxirgi nusxa
                 await asyncio.wait_for(hosting.backup_now(main.bot, BACKUP_CHAT_ID), timeout=20)
             except Exception:
                 logging.exception("To'xtashdan oldingi zaxira nusxa saqlanmadi")
             await main.bot.session.close()
+        if turkiston_task:  # ikkinchi bot ham ma'lumotini saqlab ulgursin
+            await asyncio.gather(turkiston_task, return_exceptions=True)
 
 
 if __name__ == "__main__":

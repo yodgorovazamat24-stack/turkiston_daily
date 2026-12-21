@@ -1,2 +1,3 @@
 -r requirements.txt
 aiogram>=3.13,<4
+-r turkiston_bot/requirements.txt

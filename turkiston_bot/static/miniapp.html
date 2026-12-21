@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>Turkiston — kino, TV va o‘yinlar</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1020; --card:#151d31; --muted:#a8b2c7; --accent:#58a6ff; --line:#27334c; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); background:radial-gradient(ellipse at top,#1a2c50 0,#0b1020 55%); color:#f6f8fc; font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif }
+    main { max-width:560px; margin:auto }
+    .brand { display:flex; align-items:center; gap:12px; margin:8px 2px 22px }
+    .logo { display:grid; place-items:center; width:48px; height:48px; border-radius:16px; background:linear-gradient(135deg,#39a0ff,#7466ff); font-size:25px }
+    h1 { margin:0; font-size:22px } .subtitle,.muted { color:var(--muted); font-size:14px }
+    .card { padding:18px; margin:14px 0; border:1px solid var(--line); border-radius:20px; background:color-mix(in srgb,var(--card) 92%,transparent); box-shadow:0 12px 32px #0002 }
+    .welcome { font-size:19px; font-weight:650; margin-bottom:4px }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+    .stat { padding:14px; border:1px solid var(--line); border-radius:15px; background:#10182a }
+    .stat strong { display:block; font-size:22px; margin-top:5px }
+    .actions { display:grid; gap:10px; margin-top:14px }
+    button { width:100%; border:0; border-radius:14px; padding:14px 16px; color:white; background:#202d47; font:600 15px system-ui; text-align:left }
+    button.primary { background:linear-gradient(100deg,#2788ee,#605ce6) }
+    button:active { transform:scale(.99); opacity:.9 }
+    .section-title { margin:0 0 12px; font-size:18px }
+    .search { width:100%; padding:13px 14px; border:1px solid var(--line); border-radius:13px; outline:none; color:white; background:#10182a; font:inherit }
+    .chips { display:flex; gap:8px; overflow:auto; padding:12px 0 4px }
+    .chip { width:auto; white-space:nowrap; padding:9px 13px; border:1px solid var(--line); background:#10182a; text-align:center }
+    .chip.active { background:#345ca8; border-color:#6d9cff }
+    .movie { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:9px; padding:13px; border:1px solid var(--line); border-radius:14px; background:#10182a }
+    .movie-title { font-weight:650 } .movie-meta { color:var(--muted); font-size:12px; margin-top:4px }
+    .movie-description { color:var(--muted); font-size:13px; margin-top:5px; max-width:42ch }
+    .watch { width:auto; padding:10px 13px; white-space:nowrap; background:#2b5db1; text-align:center }
+    .empty { padding:14px; color:var(--muted); text-align:center }
+    .player { display:none; margin-top:14px; overflow:hidden; border:1px solid var(--line); border-radius:16px; background:#050914 }
+    .player.active { display:block }
+    .player-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; font-weight:650 }
+    .player-frame { width:100%; height:min(58vh,430px); border:0; background:#050914 }
+    .player-actions { display:flex; gap:8px; padding:10px }
+    .player-actions button { text-align:center; padding:11px }
+    .tv-list { display:flex; gap:8px; overflow:auto; padding:4px 0 12px }
+    .tv-card { min-width:145px; width:auto; padding:12px; border:1px solid var(--line); border-radius:13px; background:#10182a }
+    .tv-card.active { border-color:#6d9cff; background:#263e6b }
+    .game-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px }
+    .game-tile { display:grid; place-items:center; min-height:58px; padding:5px; border:1px solid var(--line); border-radius:12px; background:#10182a; font-size:20px; text-align:center }
+    .game-tile.open { background:#304a7e }
+    .game-tile.matched { background:#145b53; border-color:#2cc4a4 }
+    .game-answer { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px }
+    .section-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:14px }
+    .section-tile { min-height:92px; padding:12px; border:1px solid var(--line); border-radius:16px; background:linear-gradient(145deg,#1b2b49,#11192b); cursor:pointer }
+    .section-tile strong { display:block; margin:6px 0 2px }
+    .section-tile small { display:block; color:var(--muted); font-size:11px }
+    #page-nav { display:flex; align-items:center; gap:12px; margin:8px 0 12px }
+    #page-nav button { width:auto; padding:10px 12px; text-align:center }
+    #page-title { font-weight:700; font-size:18px }
+    .view-page { display:none }
+    .view-page.active { display:block }
+    .book-grid { display:grid; grid-template-columns:1fr; gap:9px }
+    .book-card { padding:13px; border:1px solid var(--line); border-radius:14px; background:#10182a }
+    .book-card h3 { font-size:15px; margin:0 0 4px }
+    .book-card p { color:var(--muted); font-size:13px; margin:0 0 9px }
+    .game-choice-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 }
+    .game-choice-grid button { min-height:84px; background:linear-gradient(145deg,#243d66,#18243b) }
+    .game-panel { display:none; padding-top:10px }
+    .game-panel.active { display:block }
+    .field { width:100%; padding:12px; margin:6px 0; border:1px solid var(--line); border-radius:12px; color:white; background:#10182a; font:inherit }
+    .row { display:flex; gap:8px; align-items:center }
+    .row > * { flex:1; min-width:0 }
+    .list-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--line) }
+    .list-item button { width:auto; padding:7px 10px; text-align:center }
+    .game-status { min-height:24px; margin-top:8px; color:var(--muted) }
+    .note-box { padding:12px; border:1px solid var(--line); border-radius:12px; background:#10182a; color:var(--muted); font-size:13px }
+    #status { text-align:center; color:var(--muted); padding:24px 6px }
+    .error { color:#ffb4b4 } .hidden { display:none }
+    footer { text-align:center; color:var(--muted); font-size:12px; padding:10px }
+  </style>
+</head>
+<body>
+<main>
+  <header class="brand"><div class="logo">🎬</div><div><h1>Turkiston</h1><div class="subtitle">Kino · TV · bolalar o‘yinlari</div></div></header>
+  <div id="status">Kabinet yuklanmoqda…</div>
+  <input id="bot-username" type="hidden" value="">
+  <section id="content" class="hidden">
+    <div id="page-nav" class="hidden"><button id="home-button">← Bosh sahifa</button><span id="page-title"></span></div>
+    <div id="home-view" class="view-page active">
+    <div class="card"><div class="welcome">Salom, <span id="name">do‘st</span>! 👋</div><div class="muted">Shaxsiy kabinetingizga xush kelibsiz.</div></div>
+    <div class="card">
+      <div class="grid">
+        <div class="stat"><span class="muted">Bugungi yuklashlar</span><strong id="downloads">—</strong></div>
+        <div class="stat"><span class="muted">Taklif qilgan do‘stlar</span><strong id="referrals">—</strong></div>
+      </div>
+      <div id="remaining" class="muted" style="margin-top:12px"></div>
+      <div class="section-grid" id="section-menu">
+        <button class="section-tile" data-jump="movies-section">🎬<strong>Kinolar</strong><small>Kodi va kategoriyasi bilan</small></button>
+        <button class="section-tile" data-jump="tv-section">📺<strong>TV</strong><small>Rasmiy efir sahifalari</small></button>
+        <button class="section-tile" data-jump="games-section">🧠<strong>O‘yinlar</strong><small>Bolalar uchun va viktorina</small></button>
+        <button class="section-tile" data-jump="video-section">📥<strong>Video</strong><small>Instagram va TikTok</small></button>
+        <button class="section-tile" data-jump="music-section">🎵<strong>Musiqa</strong><small>Botdagi qidiruv xizmatiga</small></button>
+        <button class="section-tile" data-jump="books-section">📚<strong>Kitoblar</strong><small>Ochiq kutubxonalar va PDF</small></button>
+        <button class="section-tile" data-jump="docs-section">📄<strong>Hujjatlar</strong><small>PDF ko‘ruvchi va tarjima</small></button>
+        <button class="section-tile" data-jump="mafia-section">🕵️<strong>Mafia</strong><small>Bir qurilmada davra o‘yini</small></button>
+        <button class="section-tile" data-jump="anonymous-section">💌<strong>Anonim murojaat</strong><small>Moderatorga yashirin</small></button>
+        <button class="section-tile" data-jump="driving-section">🚦<strong>Yo‘l qoidalari</strong><small>Amaliy mini-viktorina</small></button>
+        <button class="section-tile" data-jump="planner-section">🗓<strong>Reja va xarajatlar</strong><small>Qurilmangizda saqlanadi</small></button>
+        <button class="section-tile" data-jump="meals-section">🍲<strong>Taomlar</strong><small>Bugungi g‘oya</small></button>
+        <button class="section-tile" data-jump="community-section">👥<strong>Guruh va reklama</strong><small>Ulashish va murojaat</small></button>
+      </div>
+    </div>
+    </div>
+    <div class="card view-page" id="movies-section" data-title="🎬 Kino katalogi">
+      <h2 class="section-title">🎬 Kino katalogi</h2>
+      <input id="movie-search" class="search" type="search" placeholder="Kino nomidan qidiring…" autocomplete="off">
+      <div id="categories" class="chips"></div>
+      <div id="movies"><div class="empty">Katalog yuklanmoqda…</div></div>
+    </div>
+    <div class="card view-page" id="games-section" data-title="🧠 O‘yinlar">
+      <h2 class="section-title">🕹️ Bolalar uchun aql o‘yinlari</h2>
+      <div id="quiz-area"><div class="muted">Katalogga kinolar qo‘shilgach, shu yerda kategoriyani topish o‘yini ochiladi.</div></div>
+      <div class="game-choice-grid">
+        <button data-game="math">➕<br>Tez hisob</button>
+        <button data-game="memory">🧠<br>Xotira juftliklari</button>
+        <button data-game="sequence">🔢<br>Ketma-ketlik</button>
+        <button data-game="word">📚<br>So‘z top</button>
+        <button data-game="riddle">💡<br>Topishmoq</button>
+      </div>
+      <div class="actions">
+        <div id="math-panel" class="game-panel"><button class="primary" id="math-start">➕ Misol ber</button><div id="math-game" class="muted"></div></div>
+        <div id="memory-panel" class="game-panel"><button id="memory-start">🧠 Yangi doska</button><div id="memory-game" class="game-grid"></div></div>
+        <div id="sequence-panel" class="game-panel"><button class="primary" id="sequence-start">🔢 Ketma-ketlikni top</button><div id="sequence-game" class="game-status"></div></div>
+        <div id="word-panel" class="game-panel"><button class="primary" id="word-start">📚 Savol ber</button><div id="word-game" class="game-status"></div></div>
+        <div id="riddle-panel" class="game-panel"><button class="primary" id="riddle-start">💡 Topishmoq ber</button><div id="riddle-game" class="game-status"></div></div>
+      </div>
+    </div>
+    <div class="card view-page" id="driving-section" data-title="🚦 Yo‘l qoidalari">
+      <h2 class="section-title">🚦 Yo‘l qoidalari mini-viktorinasi</h2>
+      <p class="muted">O‘quv mashqi; rasmiy imtihon yoki amaldagi qoidalar o‘rnini bosmaydi.</p>
+      <div id="driving-question" class="welcome">Savolni boshlash uchun tugmani bosing.</div>
+      <div id="driving-answers" class="actions"></div>
+      <button id="driving-next" class="primary">🚦 Savolni boshlash</button>
+    </div>
+    <div class="card view-page" id="tv-section" data-title="📺 TV kanallar">
+      <h2 class="section-title">📺 O‘zbekiston telekanallari</h2>
+      <p class="muted">Rasmiy MTRK jonli efirlari. Ayrim efirlar huquq egasining playeriga yo‘naltirishi mumkin.</p>
+      <div id="tv-list" class="tv-list"></div>
+      <div id="tv-player" class="player">
+        <div class="player-head"><span id="tv-title">Jonli efir</span><button id="tv-close" class="watch">✕</button></div>
+        <iframe id="tv-frame" class="player-frame" title="Rasmiy telekanal playeri" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <div class="player-actions"><button id="tv-open-official" class="primary">Rasmiy sahifani ochish</button></div>
+      </div>
+      <button id="tv-directory" style="margin-top:10px">🗺 Hududiy MTRK kanallari</button>
+    </div>
+    <div class="card view-page" id="music-section" data-title="🎵 Musiqa">
+      <h2 class="section-title">🎵 Musiqa</h2>
+      <p class="muted">Qo‘shiq yoki ijrochi nomini botga yuborib, qidiruvni davom ettiring.</p>
+      <button class="primary" data-start="web_song">🎧 Botda musiqa qidirish</button>
+    </div>
+    <div class="card view-page" id="video-section" data-title="📥 Video yuklash">
+      <h2 class="section-title">📥 Instagram / TikTok</h2>
+      <p class="muted">Ommaviy yoki sizga tegishli, yuklab olishga ruxsat berilgan havolani botga yuboring.</p>
+      <button class="primary" data-start="web_video">🔗 Botda havolani yuborish</button>
+    </div>
+    <div class="card view-page" id="books-section" data-title="📚 Kitoblar">
+      <h2 class="section-title">📚 Ochiq kitoblar</h2>
+      <p class="muted">Ochiq foydalanishdagi asarlarni manba saytida o‘qing.</p>
+      <input id="book-search" class="search" type="search" placeholder="Kitob yoki mavzu qidiring…">
+      <div id="book-categories" class="chips"></div>
+      <div id="book-list" class="book-grid"></div>
+      <p class="muted">Manba saytlarida kitob litsenziyasi va foydalanish shartlari farq qiladi. Faqat ochiq ruxsat berilgan nusxalarni yuklab oling.</p>
+    </div>
+    <div class="card view-page" id="docs-section" data-title="📄 Hujjatlar">
+      <h2 class="section-title">📄 Hujjatlar</h2>
+      <p class="muted">PDF’ni shu qurilmada tanlab ko‘ring. Fayl serverga yuborilmaydi.</p>
+      <input id="pdf-file" class="field" type="file" accept="application/pdf">
+      <iframe id="pdf-viewer" class="player-frame hidden" title="Tanlangan PDF hujjat"></iframe>
+      <button id="translate-selection">🌐 Matn tarjimonini ochish</button>
+      <p class="muted">Tarjima tugmasi Google Translate’ni ochadi; PDF avtomatik yuklanmaydi.</p>
+    </div>
+    <div class="card view-page" id="mafia-section" data-title="🕵️ Mafia">
+      <h2 class="section-title">🕵️ Mafia — davra o‘yini</h2>
+      <p class="note-box">Bepul boshlang‘ich versiya: bitta qurilmada navbat bilan. Onlayn xonalar va jonli guruh o‘yini alohida server talab qiladi.</p>
+      <div class="row"><input id="mafia-players" class="field" type="number" min="4" max="12" value="6" aria-label="O‘yinchilar soni"><button id="mafia-start" class="primary">🎭 Rollarni tarqatish</button></div>
+      <div id="mafia-game" class="game-status"></div>
+    </div>
+    <div class="card view-page" id="anonymous-section" data-title="💌 Anonim murojaat">
+      <h2 class="section-title">💌 Anonim savol yoki hikoya</h2>
+      <p class="note-box">Xabar moderatorga foydalanuvchi nomisiz yuboriladi va ommaga chiqmaydi. Shaxsiy, parol yoki moliyaviy ma’lumot yubormang.</p>
+      <select id="anonymous-kind" class="field"><option value="Savol">Anonim savol</option><option value="Hikoya">Anonim hikoya</option></select>
+      <textarea id="anonymous-text" class="field" rows="4" maxlength="1200" placeholder="Xabaringiz (kamida 5 belgi)…"></textarea>
+      <button id="anonymous-send" class="primary">🔒 Moderatorga yuborish</button>
+      <div id="anonymous-status" class="game-status"></div>
+    </div>
+    <div class="card view-page" id="planner-section" data-title="🗓 Reja va xarajatlar">
+      <h2 class="section-title">🗓 Kundalik reja</h2>
+      <div class="row"><input id="plan-date" class="field" type="date"><input id="plan-note" class="field" maxlength="140" placeholder="Reja yozing"></div>
+      <button id="plan-add">➕ Rejaga qo‘shish</button><div id="plan-list"></div>
+      <hr style="border-color:var(--line);margin:18px 0">
+      <h3 class="section-title">💸 Xarajatlar</h3>
+      <div class="row"><input id="expense-name" class="field" maxlength="60" placeholder="Xarajat nomi"><input id="expense-amount" class="field" type="number" min="1" placeholder="Summa (so‘m)"></div>
+      <button id="expense-add">➕ Xarajatni yozish</button><div id="expense-list"></div>
+    </div>
+    <div class="card view-page" id="meals-section" data-title="🍲 Taomlar">
+      <h2 class="section-title">🍲 Bugun nima pishiramiz?</h2>
+      <div id="meal-result" class="welcome">Tasodifiy taom tanlang.</div>
+      <button id="meal-pick" class="primary">🎲 Taom taklif qil</button>
+      <p class="muted">Takliflar umumiy; allergiya va ovqatlanish cheklovlarini hisobga oling.</p>
+    </div>
+    <div class="card view-page" id="community-section" data-title="👥 Hamjamiyat">
+      <h2 class="section-title">👥 Hamjamiyat</h2>
+      <div class="actions">
+        <button data-start="web_referral">🎁 Do‘st taklif qilish</button>
+        <button data-start="web_feedback">💬 Xato yoki taklif yuborish</button>
+        <button data-link="https://t.me/turkistonn_bot?startgroup=true">➕ Botni guruhga qo‘shish</button>
+        <button data-link="https://t.me/yodgorov_life">📣 Reklama / hamkorlik</button>
+      </div>
+      <button class="primary" data-start="web_donate">⭐ Loyihani Telegram Stars bilan qo‘llab-quvvatlash</button>
+      <p class="muted">Ixtiyoriy. To‘lovsiz ham barcha bepul bo‘limlardan foydalanish mumkin.</p>
+    </div>
+  </section>
+  <footer>Hisob ma’lumotlari Telegram orqali tasdiqlanadi.</footer>
+</main>
+<script>
+(() => {
+  const tg = window.Telegram?.WebApp;
+  const status = document.getElementById('status');
+  const content = document.getElementById('content');
+  if (!tg) {
+    status.textContent = 'Mini App Telegram ichidan ochilmadi. Botdagi Mini App tugmasidan kiring.';
+    status.classList.add('error');
+    return;
+  }
+  tg.ready();
+  tg.expand();
+  if (tg.themeParams?.bg_color) document.documentElement.style.setProperty('--bg', tg.themeParams.bg_color);
+  if (!tg.initData) {
+    status.textContent = 'Telegram tasdiqlash ma’lumoti kelmadi. Botdagi 📱 Kino Mini App menyusini bosing, so‘ng xabardagi 🚀 Ilovani ochish tugmasidan kiring.';
+    status.classList.add('error');
+    return;
+  }
+
+  fetch('/api/miniapp/me', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({initData:tg.initData})
+  })
+    .then(async response => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Ma’lumotlarni yuklab bo‘lmadi.');
+      return data;
+    })
+    .then(data => {
+      const user = data.profile;
+      verifiedUserId = String(user.id);
+      document.getElementById('name').textContent = [user.first_name,user.last_name].filter(Boolean).join(' ') || 'do‘st';
+      document.getElementById('downloads').textContent = data.downloads_today;
+      document.getElementById('referrals').textContent = data.referrals;
+      document.getElementById('remaining').textContent = data.daily_limit === null
+        ? 'Yuklash limiti: cheksiz 👑'
+        : `Bugun yana ${data.downloads_remaining} ta yuklash mumkin (limit ${data.daily_limit} ta).`;
+      status.classList.add('hidden');
+      content.classList.remove('hidden');
+      loadCatalog();
+      initializeOfflineTools();
+    })
+    .catch(error => {
+      status.textContent = error.message;
+      status.classList.add('error');
+    });
+
+  document.querySelectorAll('[data-action]').forEach(button => {
+    button.addEventListener('click', () => {
+      const action = button.dataset.action;
+      const botUsername = document.getElementById('bot-username').value;
+      const startActions = {
+        download_video: 'web_video',
+        search_song: 'web_song',
+        referral: 'web_referral',
+        feedback: 'web_feedback',
+        admin_panel: 'web_admin'
+      };
+      const startParam = startActions[action];
+      if (startParam && botUsername) {
+        tg.openTelegramLink(`https://t.me/${botUsername}?start=${startParam}`);
+      }
+    });
+  });
+
+  function showPage(pageId) {
+    const pages = [...document.querySelectorAll('.view-page')];
+    const target = pages.find(page => page.id === pageId);
+    if (!target) return;
+    pages.forEach(page => page.classList.toggle('active', page === target));
+    const isHome = pageId === 'home-view';
+    document.getElementById('page-nav').classList.toggle('hidden', isHome);
+    document.getElementById('page-title').textContent = isHome ? '' : (target.dataset.title || 'Bo‘lim');
+    window.scrollTo({top:0, behavior:'smooth'});
+    if (!isHome) tg.BackButton?.show();
+    else tg.BackButton?.hide();
+  }
+  document.querySelectorAll('[data-jump]').forEach(button => {
+    button.addEventListener('click', () => showPage(button.dataset.jump));
+  });
+  document.getElementById('home-button').addEventListener('click', () => showPage('home-view'));
+  tg.BackButton?.onClick(() => showPage('home-view'));
+  document.querySelectorAll('[data-start]').forEach(button => {
+    button.addEventListener('click', () => {
+      const username = document.getElementById('bot-username').value;
+      if (username) tg.openTelegramLink(`https://t.me/${username}?start=${button.dataset.start}`);
+    });
+  });
+  document.querySelectorAll('[data-link]').forEach(button => {
+    button.addEventListener('click', () => tg.openLink(button.dataset.link));
+  });
+
+  let allMovies = [];
+  let activeCategory = '';
+  let quizScore = 0;
+  let quizRound = null;
+  let selectedTvUrl = '';
+  const movieList = document.getElementById('movies');
+  const categoryList = document.getElementById('categories');
+  const searchInput = document.getElementById('movie-search');
+  const botUsername = document.getElementById('bot-username');
+  let verifiedUserId = 'guest';
+
+  function loadCatalog() {
+    fetch('/api/miniapp/catalog', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({initData:tg.initData})
+    }).then(async response => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Kino katalogini yuklab bo‘lmadi.');
+      return data;
+    }).then(data => {
+      allMovies = data.movies || [];
+      botUsername.value = data.bot_username || '';
+      renderCategories(data.categories || []);
+      renderMovies();
+      renderQuiz();
+      renderTvChannels();
+    }).catch(error => {
+      movieList.innerHTML = '';
+      const message = document.createElement('div');
+      message.className = 'empty'; message.textContent = error.message;
+      movieList.append(message);
+    });
+  }
+
+  const openBooks = [
+    {title:'O‘zbekcha Wikisource', category:'O‘zbek adabiyoti', detail:'O‘zbek tilidagi ochiq matnlar va mualliflar', url:'https://uz.wikisource.org/'},
+    {title:'Ziyouz elektron kutubxonasi', category:'O‘zbek adabiyoti', detail:'O‘zbek adabiyoti va ma’rifiy matnlar katalogi', url:'https://ziyouz.uz/kutubxona/'},
+    {title:'Project Gutenberg — o‘zbekcha qidiruv', category:'Jahon adabiyoti', detail:'Public-domain kitoblar; har bir asar litsenziyasini tekshiring', url:'https://www.gutenberg.org/ebooks/search/?query=Uzbek'},
+    {title:'Project Gutenberg — bolalar kitoblari', category:'Bolalar', detail:'Ochiq foydalanishdagi bolalar adabiyoti', url:'https://www.gutenberg.org/ebooks/subject/children'},
+    {title:'OpenStax — Biology', category:'Darsliklar', detail:'Bepul ochiq litsenziyali biologiya darsligi', url:'https://openstax.org/details/books/biology-2e'},
+    {title:'OpenStax — Physics', category:'Darsliklar', detail:'Bepul ochiq litsenziyali fizika darsligi', url:'https://openstax.org/details/books/college-physics-2e'},
+    {title:'OpenStax — Psychology', category:'Darsliklar', detail:'Bepul ochiq litsenziyali psixologiya darsligi', url:'https://openstax.org/details/books/psychology-2e'},
+    {title:'OpenStax — Algebra and Trigonometry', category:'Darsliklar', detail:'Bepul ochiq litsenziyali matematika darsligi', url:'https://openstax.org/details/books/algebra-and-trigonometry-2e'},
+    {title:'OpenStax — U.S. History', category:'Tarix', detail:'Ochiq darslik; matn ingliz tilida', url:'https://openstax.org/details/books/us-history'},
+    {title:'OpenStax — Introduction to Sociology', category:'Darsliklar', detail:'Bepul ochiq litsenziyali sotsiologiya darsligi', url:'https://openstax.org/details/books/introduction-sociology-3e'},
+    {title:'Internet Archive — ochiq kitoblar', category:'Ochiq kataloglar', detail:'Katalogdagi huquq va kirish shartlarini alohida tekshiring', url:'https://archive.org/details/texts'},
+    {title:'Open Textbook Library', category:'Darsliklar', detail:'Universitet darajasidagi ochiq darsliklar katalogi', url:'https://open.umn.edu/opentextbooks'}
+  ];
+  let activeBookCategory = '';
+  function renderBooks() {
+    const categoryBox = document.getElementById('book-categories');
+    const list = document.getElementById('book-list');
+    if (!categoryBox || !list) return;
+    const categories = [...new Set(openBooks.map(book => book.category))];
+    categoryBox.replaceChildren();
+    ['Barchasi', ...categories].forEach(category => {
+      const chip = document.createElement('button'); chip.className = 'chip';
+      if ((!activeBookCategory && category === 'Barchasi') || activeBookCategory === category) chip.classList.add('active');
+      chip.textContent = category;
+      chip.addEventListener('click', () => { activeBookCategory = category === 'Barchasi' ? '' : category; renderBooks(); });
+      categoryBox.append(chip);
+    });
+    const query = (document.getElementById('book-search').value || '').trim().toLocaleLowerCase();
+    const matches = openBooks.filter(book => (!activeBookCategory || book.category === activeBookCategory) &&
+      `${book.title} ${book.detail} ${book.category}`.toLocaleLowerCase().includes(query));
+    list.replaceChildren();
+    matches.forEach(book => {
+      const card = document.createElement('article'); card.className = 'book-card';
+      const title = document.createElement('h3'); title.textContent = `📚 ${book.title}`;
+      const detail = document.createElement('p'); detail.textContent = `${book.category} · ${book.detail}`;
+      const open = document.createElement('button'); open.className = 'primary'; open.textContent = 'Ochiq manbani ochish';
+      open.addEventListener('click', () => tg.openLink(book.url));
+      card.append(title, detail, open); list.append(card);
+    });
+    if (!matches.length) { const empty = document.createElement('div'); empty.className='empty'; empty.textContent='Bu so‘rovda manba topilmadi.'; list.append(empty); }
+  }
+  document.getElementById('book-search').addEventListener('input', renderBooks);
+
+  document.querySelectorAll('[data-game]').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.game-panel').forEach(panel => panel.classList.remove('active'));
+      document.getElementById(`${button.dataset.game}-panel`)?.classList.add('active');
+    });
+  });
+  renderBooks();
+
+  function renderCategories(categories) {
+    categoryList.replaceChildren();
+    const values = ['Barchasi', ...categories];
+    values.forEach(category => {
+      const button = document.createElement('button');
+      button.className = 'chip' + ((category === 'Barchasi' && !activeCategory) || category === activeCategory ? ' active' : '');
+      button.textContent = category;
+      button.addEventListener('click', () => {
+        activeCategory = category === 'Barchasi' ? '' : category;
+        renderCategories(categories); renderMovies();
+      });
+      categoryList.append(button);
+    });
+  }
+
+  function renderMovies() {
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    const filtered = allMovies.filter(movie =>
+      (!activeCategory || movie.category === activeCategory) &&
+      movie.title.toLocaleLowerCase().includes(query)
+    );
+    movieList.replaceChildren();
+    if (!filtered.length) {
+      const empty = document.createElement('div'); empty.className = 'empty';
+      empty.textContent = allMovies.length ? 'Bu qidiruvda kino topilmadi.' : 'Katalog hozircha bo‘sh. Admin panel → Kino katalogi orqali kino ID, nom va kategoriyani qo‘shing.';
+      movieList.append(empty); return;
+    }
+    filtered.forEach(movie => {
+      const row = document.createElement('div'); row.className = 'movie';
+      const info = document.createElement('div');
+      const title = document.createElement('div'); title.className = 'movie-title'; title.textContent = movie.title;
+      const meta = document.createElement('div'); meta.className = 'movie-meta'; meta.textContent = `${movie.category} · Kod ${movie.code}`;
+      info.append(title, meta);
+      if (movie.description) {
+        const description = document.createElement('div');
+        description.className = 'movie-description';
+        description.textContent = movie.description;
+        info.append(description);
+      }
+      const watch = document.createElement('button'); watch.className = 'watch'; watch.textContent = '▶️ Botda ko‘rish';
+      watch.addEventListener('click', () => {
+        showMovie(movie);
+      });
+      row.append(info, watch); movieList.append(row);
+    });
+  }
+
+  searchInput.addEventListener('input', renderMovies);
+
+  function showMovie(movie) {
+    const username = botUsername.value;
+    if (!username) {
+      tg.showAlert('Bot username’i aniqlanmadi. Render’dagi BOT_USERNAME sozlamasini tekshiring.');
+      return;
+    }
+    tg.openTelegramLink(`https://t.me/${encodeURIComponent(username)}?start=web_movie_${movie.code}`);
+  }
+
+  const tvChannels = [
+    ['O‘zbekiston 24', 'https://mtrk.uz/uz/live/ozbekiston-24'],
+    ['O‘zbekiston', 'https://mtrk.uz/uz/live/ozbekiston'],
+    ['Yoshlar', 'https://mtrk.uz/uz/live/yoshlar'],
+    ['Dunyo bo‘ylab', 'https://mtrk.uz/uz/live/dunyo-boylab'],
+    ['Navo', 'https://mtrk.uz/uz/live/navo'],
+    ['Mahalla', 'https://mtrk.uz/uz/live/mahalla'],
+    ['Sport', 'https://mtrk.uz/uz/live/sport'],
+    ['Futbol TV', 'https://mtrk.uz/uz/live/futbol-tv'],
+    ['Madaniyat va ma’rifat', 'https://mtrk.uz/uz/live/madaniyat-va-marifat'],
+    ['Kinoteatr', 'https://mtrk.uz/uz/live/kinoteatr'],
+    ['O‘zbekiston tarixi', 'https://mtrk.uz/uz/live/ozbekiston-tarixi'],
+    ['Bolajon', 'https://mtrk.uz/uz/live/bolajon'],
+    ['Toshkent', 'https://mtrk.uz/uz/live/toshkent'],
+    ['Nurafshon TV', 'https://mtrk.uz/uz/live/nurafshon-tv']
+  ];
+
+  function renderTvChannels() {
+    const list = document.getElementById('tv-list');
+    list.replaceChildren();
+    tvChannels.forEach(([name, url], index) => {
+      const button = document.createElement('button');
+      button.className = 'tv-card' + (index === 0 ? ' active' : '');
+      button.textContent = `📺 ${name}`;
+      button.addEventListener('click', () => selectTv(button, name, url));
+      list.append(button);
+    });
+    if (tvChannels.length) selectTv(list.firstElementChild, ...tvChannels[0]);
+  }
+
+  function selectTv(button, name, url) {
+    selectedTvUrl = url;
+    document.querySelectorAll('.tv-card').forEach(item => item.classList.remove('active'));
+    button.classList.add('active');
+    document.getElementById('tv-title').textContent = `📺 ${name}`;
+    document.getElementById('tv-frame').src = url;
+    document.getElementById('tv-player').classList.add('active');
+    document.getElementById('tv-open-official').onclick = () => tg.openLink(selectedTvUrl);
+  }
+
+  document.getElementById('tv-close').addEventListener('click', () => {
+    document.getElementById('tv-frame').src = 'about:blank';
+    document.getElementById('tv-player').classList.remove('active');
+  });
+  document.getElementById('tv-directory').addEventListener('click', () => {
+    tg.openLink('https://mtrk.uz/uz/organization/tvs');
+  });
+
+  let mathAnswer = 0;
+  function newMathQuestion() {
+    const a = 2 + Math.floor(Math.random() * 18);
+    const b = 2 + Math.floor(Math.random() * 18);
+    mathAnswer = a + b;
+    const options = new Set([mathAnswer]);
+    while (options.size < 4) options.add(Math.max(1, mathAnswer + Math.floor(Math.random() * 13) - 6));
+    const area = document.getElementById('math-game'); area.replaceChildren();
+    const question = document.createElement('div'); question.className = 'welcome'; question.textContent = `${a} + ${b} = ?`;
+    const choices = document.createElement('div'); choices.className = 'game-answer';
+    [...options].sort(() => Math.random() - 0.5).forEach(value => {
+      const answer = document.createElement('button'); answer.textContent = value;
+      answer.addEventListener('click', () => {
+        choices.querySelectorAll('button').forEach(item => item.disabled = true);
+        answer.textContent += value === mathAnswer ? ' ✅ Barakalla!' : ` ❌ To‘g‘ri javob: ${mathAnswer}`;
+      });
+      choices.append(answer);
+    });
+    area.append(question, choices);
+  }
+  document.getElementById('math-start').addEventListener('click', newMathQuestion);
+
+  function startMemoryGame() {
+    const faces = ['🍎','🚀','🐼','🌟','🦋','⚽'];
+    const deck = [...faces, ...faces].sort(() => Math.random() - 0.5);
+    const area = document.getElementById('memory-game'); area.replaceChildren();
+    let opened = []; let matched = 0; let locked = false;
+    deck.forEach(face => {
+      const tile = document.createElement('button'); tile.className = 'game-tile'; tile.textContent = '❔';
+      tile.addEventListener('click', () => {
+        if (locked || tile.classList.contains('matched') || tile.classList.contains('open')) return;
+        tile.textContent = face; tile.classList.add('open'); opened.push({tile, face});
+        if (opened.length === 2) {
+          locked = true;
+          if (opened[0].face === opened[1].face) {
+            opened.forEach(item => item.tile.classList.add('matched'));
+            matched += 2; opened = []; locked = false;
+            if (matched === deck.length) tg.showAlert('Ajoyib! Barcha juftliklarni topdingiz!');
+          } else {
+            const pair = opened; opened = [];
+            setTimeout(() => {
+              pair.forEach(item => { item.tile.textContent = '❔'; item.tile.classList.remove('open'); });
+              locked = false;
+            }, 700);
+          }
+        }
+      });
+      area.append(tile);
+    });
+  }
+  document.getElementById('memory-start').addEventListener('click', startMemoryGame);
+
+  document.querySelectorAll('[data-game]').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.game-panel').forEach(panel => panel.classList.remove('active'));
+      document.getElementById(`${button.dataset.game}-panel`)?.classList.add('active');
+    });
+  });
+
+  document.getElementById('sequence-start').addEventListener('click', () => {
+    const length = 4 + Math.floor(Math.random() * 3);
+    const start = 2 + Math.floor(Math.random() * 8);
+    const step = 2 + Math.floor(Math.random() * 5);
+    const numbers = Array.from({length}, (_, index) => start + step * index);
+    const answer = numbers.pop();
+    const options = new Set([answer]);
+    while (options.size < 4) options.add(answer + (Math.floor(Math.random() * 7) - 3) * step);
+    const area = document.getElementById('sequence-game'); area.replaceChildren();
+    const prompt = document.createElement('div'); prompt.className='welcome';
+    prompt.textContent=`Ketma-ketlikni davom ettiring: ${numbers.join(' · ')} · ?`;
+    const choices = document.createElement('div'); choices.className='game-answer';
+    [...options].sort(()=>Math.random()-.5).forEach(value=>{
+      const option=document.createElement('button'); option.textContent=value;
+      option.addEventListener('click',()=>{[...choices.children].forEach(item=>item.disabled=true);option.textContent+=value===answer?' ✅ To‘g‘ri!':` ❌ Javob: ${answer}`;});
+      choices.append(option);
+    });
+    area.append(prompt,choices);
+  });
+
+  const wordQuestions = [
+    {q:'“Kitob” so‘zining ko‘plik shakli qaysi?',a:['Kitoblar','Kitobni','Kitobdan'],correct:0},
+    {q:'Qaysi so‘z qarama-qarshi ma’noli juftlik?',a:['Katta — kichik','Kitob — daftar','Qalam — ruchka'],correct:0},
+    {q:'Bir yilda nechta fasl bor?',a:['3','4','5'],correct:1},
+    {q:'“Mehribon” so‘ziga yaqin ma’noli so‘zni toping.',a:['Shafqatli','Shovqinli','Uzoq'],correct:0},
+    {q:'Alifboda “B” harfidan keyin qaysi harf keladi?',a:['A','D','V'],correct:1},
+    {q:'Qaysi biri meva?',a:['Sabzi','Olma','Kartoshka'],correct:1}
+  ];
+  document.getElementById('word-start').addEventListener('click',()=>{
+    const question=wordQuestions[Math.floor(Math.random()*wordQuestions.length)];
+    const area=document.getElementById('word-game'); area.replaceChildren();
+    const prompt=document.createElement('div'); prompt.className='welcome'; prompt.textContent=question.q;
+    const choices=document.createElement('div'); choices.className='game-answer';
+    question.a.forEach((label,index)=>{const option=document.createElement('button');option.textContent=label;option.addEventListener('click',()=>{[...choices.children].forEach(item=>item.disabled=true);option.textContent+=index===question.correct?' ✅ Barakalla!':` ❌ Javob: ${question.a[question.correct]}`;});choices.append(option);});
+    area.append(prompt,choices);
+  });
+
+  const riddles = [
+    {q:'Qanoti yo‘q, uchadi; oyog‘i yo‘q, yuguradi. Bu nima?',a:'Vaqt'},
+    {q:'Qishda ham, yozda ham bir xil rangda. Bu nima?',a:'Archa'},
+    {q:'O‘zi bitta, ko‘zi mingta. Bu nima?',a:'Elak'},
+    {q:'Suvda tug‘iladi, suvdan qo‘rqadi. Bu nima?',a:'Tuz'},
+    {q:'Qat-qat qatlama, aqling bo‘lsa tashlama. Bu nima?',a:'Kitob'},
+    {q:'Kunduzi ko‘rinmaydi, kechasi charaqlaydi. Bu nima?',a:'Yulduz'}
+  ];
+  document.getElementById('riddle-start').addEventListener('click',()=>{
+    const item=riddles[Math.floor(Math.random()*riddles.length)];
+    const area=document.getElementById('riddle-game'); area.replaceChildren();
+    const prompt=document.createElement('div'); prompt.className='welcome'; prompt.textContent=item.q;
+    const input=document.createElement('input'); input.className='field'; input.placeholder='Javobingiz…';
+    const check=document.createElement('button'); check.className='primary'; check.textContent='Javobni tekshirish';
+    const result=document.createElement('div'); result.className='game-status';
+    check.addEventListener('click',()=>{const correct=input.value.trim().toLocaleLowerCase()===item.a.toLocaleLowerCase();result.textContent=correct?`✅ Barakalla! Javob: ${item.a}`:`💡 Yana o‘ylab ko‘ring yoki javob: ${item.a}`;});
+    area.append(prompt,input,check,result);
+  });
+
+  const drivingQuestions = [
+    {q:'Piyodalar o‘tish joyiga yaqinlashganda haydovchi nima qiladi?', a:['Tezlikni oshiradi','Tezlikni kamaytirib, piyodaga yo‘l beradi','Signalni bosib o‘tadi'], correct:1},
+    {q:'Svetoforning qizil chirog‘i nimani bildiradi?', a:['Harakatlanish taqiqlanadi','Faqat chapga yurish mumkin','Tezlikni oshirish kerak'], correct:0},
+    {q:'Xavfsizlik kamarini qachon taqish kerak?', a:['Faqat uzoq yo‘lda','Harakatni boshlashdan oldin','Faqat old o‘rindiqda'], correct:1},
+    {q:'Haydash vaqtida telefon bilan yozishish xavfsizmi?', a:['Ha, sekin yursam','Faqat tirbandlikda','Yo‘q, chalg‘itadi'], correct:2},
+    {q:'Tez yordam mashinasi sirena bilan yaqinlashsa nima qilinadi?', a:['Xavfsiz tarzda yo‘l beriladi','Orqasidan tez yuriladi','To‘xtash joyida uni to‘sib qo‘yiladi'], correct:0}
+  ];
+  let drivingIndex = -1;
+  document.getElementById('driving-next').addEventListener('click', () => {
+    drivingIndex = (drivingIndex + 1) % drivingQuestions.length;
+    const question = drivingQuestions[drivingIndex];
+    document.getElementById('driving-question').textContent = question.q;
+    const answers = document.getElementById('driving-answers'); answers.replaceChildren();
+    question.a.forEach((label, index) => {
+      const button = document.createElement('button'); button.textContent = label;
+      button.addEventListener('click', () => {
+        [...answers.children].forEach(item => item.disabled = true);
+        button.textContent += index === question.correct ? ' ✅' : ` ❌ To‘g‘ri javob: ${question.a[question.correct]}`;
+      });
+      answers.append(button);
+    });
+  });
+
+  document.getElementById('mafia-start').addEventListener('click', () => {
+    const count = Math.max(4, Math.min(12, Number(document.getElementById('mafia-players').value) || 6));
+    const roles = Array(count).fill('Tinch aholi');
+    roles[0] = 'Mafia';
+    if (count >= 6) roles[1] = 'Komissar';
+    if (count >= 8) roles[2] = 'Doktor';
+    for (let index = roles.length - 1; index > 0; index--) {
+      const swap = Math.floor(Math.random() * (index + 1));
+      [roles[index], roles[swap]] = [roles[swap], roles[index]];
+    }
+    let current = 0;
+    const area = document.getElementById('mafia-game'); area.replaceChildren();
+    const prompt = document.createElement('div'); prompt.textContent = `O‘yinchilar: ${count}. Telefonni faqat 1-o‘yinchi ko‘rsin.`;
+    const reveal = document.createElement('button'); reveal.className = 'primary'; reveal.textContent = '1-o‘yinchi rolini ko‘rish';
+    reveal.addEventListener('click', () => {
+      if (current >= count) { prompt.textContent = 'Rollar tarqatildi. Telefonni chetga qo‘yib, davrani boshlang!'; reveal.disabled = true; return; }
+      const role = roles[current];
+      tg.showAlert(`O‘yinchi ${current + 1}: ${role}`);
+      current++;
+      reveal.textContent = current < count ? `Keyingi: o‘yinchi ${current + 1}` : 'Rollarni tugatish';
+      prompt.textContent = `Rol ko‘rildi: ${current}/${count}. Telefonni keyingi o‘yinchiga bering.`;
+    });
+    area.append(prompt, reveal);
+  });
+
+  document.getElementById('anonymous-send').addEventListener('click', async () => {
+    const button = document.getElementById('anonymous-send');
+    const status = document.getElementById('anonymous-status');
+    const text = document.getElementById('anonymous-text').value.trim();
+    if (text.length < 5) { status.textContent = 'Kamida 5 ta belgi yozing.'; return; }
+    button.disabled = true; status.textContent = 'Moderatorga yuborilmoqda…';
+    try {
+      const response = await fetch('/api/miniapp/anonymous', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({initData:tg.initData, kind:document.getElementById('anonymous-kind').value, text})
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Yuborilmadi.');
+      status.textContent = '✅ Anonim murojaat moderatorga yuborildi.';
+      document.getElementById('anonymous-text').value = '';
+    } catch (error) { status.textContent = `❌ ${error.message}`; }
+    finally { button.disabled = false; }
+  });
+
+  function safeLoad(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(`turkiston:${verifiedUserId}:${key}`)) ?? fallback; }
+    catch { return fallback; }
+  }
+  function safeSave(key, value) {
+    try { localStorage.setItem(`turkiston:${verifiedUserId}:${key}`, JSON.stringify(value)); }
+    catch { tg.showAlert('Qurilmada saqlash imkoni bo‘lmadi.'); }
+  }
+  function renderPlans() {
+    const list = document.getElementById('plan-list'); list.replaceChildren();
+    safeLoad('plans', []).forEach((item, index) => {
+      const row = document.createElement('div'); row.className = 'list-item';
+      const label = document.createElement('span'); label.textContent = `${item.date} · ${item.note}`;
+      const remove = document.createElement('button'); remove.textContent = '🗑';
+      remove.addEventListener('click', () => { const values=safeLoad('plans',[]); values.splice(index,1); safeSave('plans',values); renderPlans(); });
+      row.append(label,remove); list.append(row);
+    });
+  }
+  function renderExpenses() {
+    const list = document.getElementById('expense-list'); list.replaceChildren();
+    const values = safeLoad('expenses', []);
+    const total = values.reduce((sum, item) => sum + item.amount, 0);
+    const totalLabel = document.createElement('div'); totalLabel.className='muted'; totalLabel.textContent=`Jami: ${total.toLocaleString('uz-UZ')} so‘m`;
+    list.append(totalLabel);
+    values.forEach((item,index) => {
+      const row=document.createElement('div'); row.className='list-item';
+      const label=document.createElement('span'); label.textContent=`${item.name} — ${item.amount.toLocaleString('uz-UZ')} so‘m`;
+      const remove=document.createElement('button'); remove.textContent='🗑';
+      remove.addEventListener('click',()=>{const current=safeLoad('expenses',[]);current.splice(index,1);safeSave('expenses',current);renderExpenses();});
+      row.append(label,remove); list.append(row);
+    });
+  }
+  function initializeOfflineTools() {
+    document.getElementById('plan-date').value = new Date().toISOString().slice(0,10);
+    renderPlans(); renderExpenses();
+  }
+  document.getElementById('plan-add').addEventListener('click', () => {
+    const note=document.getElementById('plan-note').value.trim(); if (!note) return;
+    const plans=safeLoad('plans',[]); plans.push({date:document.getElementById('plan-date').value,note});
+    safeSave('plans',plans); document.getElementById('plan-note').value=''; renderPlans();
+  });
+  document.getElementById('expense-add').addEventListener('click', () => {
+    const name=document.getElementById('expense-name').value.trim();
+    const amount=Number(document.getElementById('expense-amount').value);
+    if (!name || !Number.isFinite(amount) || amount <= 0) return;
+    const values=safeLoad('expenses',[]); values.push({name,amount,date:new Date().toISOString().slice(0,10)});
+    safeSave('expenses',values); document.getElementById('expense-name').value=''; document.getElementById('expense-amount').value=''; renderExpenses();
+  });
+  const meals=['Osh','Mastava','Manti','Somsa','Sho‘rva','Lag‘mon','Dimlama','Norin','Chuchvara','Moshxo‘rda'];
+  document.getElementById('meal-pick').addEventListener('click', () => {
+    const meal=meals[Math.floor(Math.random()*meals.length)];
+    document.getElementById('meal-result').textContent=`Bugungi taklif: ${meal} 🍽️`;
+  });
+  document.getElementById('pdf-file').addEventListener('change', event => {
+    const file=event.target.files?.[0]; if (!file) return;
+    if (file.type !== 'application/pdf' || file.size > 15*1024*1024) { tg.showAlert('15 MB gacha PDF fayl tanlang.'); event.target.value=''; return; }
+    const viewer=document.getElementById('pdf-viewer');
+    if (viewer.dataset.objectUrl) URL.revokeObjectURL(viewer.dataset.objectUrl);
+    const objectUrl=URL.createObjectURL(file); viewer.dataset.objectUrl=objectUrl; viewer.src=objectUrl; viewer.classList.remove('hidden');
+  });
+  document.getElementById('translate-selection').addEventListener('click', () => {
+    const text=window.getSelection()?.toString().trim() || window.prompt('Tarjima qilinadigan matnni kiriting:');
+    if (text) tg.openLink(`https://translate.google.com/?sl=auto&tl=uz&text=${encodeURIComponent(text)}&op=translate`);
+  });
+
+  function renderQuiz() {
+    const area = document.getElementById('quiz-area'); area.replaceChildren();
+    const categories = [...new Set(allMovies.map(movie => movie.category))];
+    if (allMovies.length < 2 || categories.length < 2) {
+      const note = document.createElement('div'); note.className = 'muted';
+      note.textContent = 'Viktorinani boshlash uchun kamida 2 ta kategoriya va har biriga kino qo‘shing.';
+      area.append(note); return;
+    }
+    const score = document.createElement('div'); score.className = 'muted'; score.textContent = `Hisob: ${quizScore}`;
+    const play = document.createElement('button'); play.className = 'primary'; play.textContent = quizRound ? 'Yana bir savol' : 'O‘yinni boshlash';
+    const prompt = document.createElement('div'); prompt.className = 'welcome'; prompt.style.margin = '14px 0';
+    const answers = document.createElement('div'); answers.className = 'actions';
+    play.addEventListener('click', () => {
+      const movie = allMovies[Math.floor(Math.random() * allMovies.length)];
+      const options = [movie.category];
+      while (options.length < Math.min(4, categories.length)) {
+        const option = categories[Math.floor(Math.random() * categories.length)];
+        if (!options.includes(option)) options.push(option);
+      }
+      quizRound = {movie, answered:false};
+      prompt.textContent = `«${movie.title}» qaysi kategoriyaga kiradi?`;
+      answers.replaceChildren();
+      options.sort(() => Math.random() - 0.5).forEach(option => {
+        const answer = document.createElement('button'); answer.textContent = option;
+        answer.addEventListener('click', () => {
+          if (quizRound.answered) return;
+          quizRound.answered = true;
+          if (option === movie.category) { quizScore++; answer.textContent += ' ✅ To‘g‘ri!'; }
+          else { answer.textContent += ` ❌ To‘g‘ri javob: ${movie.category}`; }
+          score.textContent = `Hisob: ${quizScore}`;
+          [...answers.children].forEach(item => item.disabled = true);
+        });
+        answers.append(answer);
+      });
+      score.textContent = `Hisob: ${quizScore}`;
+    });
+    area.append(score, play, prompt, answers);
+  }
+})();
+</script>
+</body>
+</html>
