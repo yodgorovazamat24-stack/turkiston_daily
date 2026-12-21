@@ -85,7 +85,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        webView.loadUrl("https://turkiston-daily.onrender.com/");
+        webView.loadUrl("https://turkiston-daily-bot.onrender.com/");
         setContentView(webView);
     }
 
